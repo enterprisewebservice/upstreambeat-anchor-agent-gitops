@@ -30,9 +30,9 @@ spec:
   displayName: Anchor — upstreambeat.ai editor-in-chief
   description: "Dedicated gateway for agent upstreambeat-anchor"
   # The OpenClaw version the AgentWorkstation pins, plus the command
-  # `python` (image/build.yaml says why and how it is built). Way back:
-  # the same name without "-python".
-  image: quay-quay-quay-test.apps.salamander.aimlworkbench.com/deanpeterson/openclaw:v2026.7.1-python
+  # `python` and the libraries requests and bs4 (image/build.yaml says why
+  # and how it is built). Way back: the same name without "-python-libs".
+  image: quay-quay-quay-test.apps.salamander.aimlworkbench.com/deanpeterson/openclaw:v2026.7.1-python-libs
   # Codex-backed agent with its own sign-in: upstreambeat-newsroom-gateway-codex-credentials is
   # synced by ESO from Vault agent-office/codex/upstreambeat-newsroom-gateway (agent-office
   # cluster/secrets/codex-gateway-credentials.yaml). Never share one sign-in

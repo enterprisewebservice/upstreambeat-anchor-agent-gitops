@@ -1,8 +1,13 @@
 # The image both newsdesk gateways run (upstreambeat-newsroom-gateway and nl2sql's newsroom-gateway):
-# OpenClaw as published, plus the command `python`.
+# OpenClaw as published, plus what the agents' scripts need and the published image lacks:
 #
-# Why: the agents type `python`, and the published image only has `python3`. OpenClaw 2026.7.1 marks a
-# whole shift as failed when one command fails, so a finished shift looked like a broken one.
+#   python          a link to python3. The agents type `python`.
+#   requests, bs4   two Python libraries their page-reading scripts import, from Debian 12's own
+#                   archive (the system the published image is built on). They bring eight small
+#                   helper packages along, about 1 MB in all.
+#
+# Why: OpenClaw 2026.7.1 marks a whole shift as failed when one command fails, so a finished shift
+# looked like a broken one.
 #
 # To build it again:
 #   oc apply -f image/build.yaml
@@ -25,7 +30,12 @@ spec:
     dockerfile: |
       FROM quay-quay-quay-test.apps.salamander.aimlworkbench.com/deanpeterson/openclaw:v2026.7.1
       USER root
-      RUN ln -s /usr/bin/python3 /usr/local/bin/python && python --version
+      RUN ln -s /usr/bin/python3 /usr/local/bin/python \
+       && apt-get update \
+       && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-requests python3-bs4 \
+       && apt-get clean \
+       && rm -rf /var/lib/apt/lists/* \
+       && python -c 'import sys, requests, bs4; print("python", sys.version.split()[0], "requests", requests.__version__, "bs4", bs4.__version__)'
       USER node
   strategy:
     type: Docker
@@ -35,7 +45,7 @@ spec:
   output:
     to:
       kind: DockerImage
-      name: quay-quay-quay-test.apps.salamander.aimlworkbench.com/deanpeterson/openclaw:v2026.7.1-python
+      name: quay-quay-quay-test.apps.salamander.aimlworkbench.com/deanpeterson/openclaw:v2026.7.1-python-libs
     pushSecret:
       name: quay-push-secret
   runPolicy: Serial
