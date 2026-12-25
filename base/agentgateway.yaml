@@ -27,6 +27,12 @@ spec:
   # OpenAI-compatible surface (/v1/chat/completions, model target openclaw/upstreambeat-anchor)
   http:
     chatCompletions: true
+  # What the gateway records about its agents (shifts, tool calls, refusals) goes to the
+  # cluster's OpenTelemetry collector: from there to the trace store (console, Observe >
+  # Traces) and, as bare facts, to the checker that watches the agents. No prompts, no
+  # answers. Needs agent-office-operator >= v1.7.88.
+  telemetry:
+    endpoint: http://otel-collector.observability.svc.cluster.local:4318
   displayName: Anchor — upstreambeat.ai editor-in-chief
   description: "Dedicated gateway for agent upstreambeat-anchor"
   # The OpenClaw version the AgentWorkstation pins, plus the command
