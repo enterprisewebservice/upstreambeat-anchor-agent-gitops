@@ -1,0 +1,43 @@
+# The image both newsdesk gateways run (upstreambeat-newsroom-gateway and nl2sql's newsroom-gateway):
+# OpenClaw as published, plus the command `python`.
+#
+# Why: the agents type `python`, and the published image only has `python3`. OpenClaw 2026.7.1 marks a
+# whole shift as failed when one command fails, so a finished shift looked like a broken one.
+#
+# To build it again:
+#   oc apply -f image/build.yaml
+#   oc start-build openclaw-python -n agent-office --follow
+#
+# It has no triggers and Argo CD does not apply this folder, so nothing gets built unless somebody asks.
+# For a newer OpenClaw, change the version in the two places below, build, then name the new tag in
+# base/agentgateway.yaml. The way back is to name the published tag there again; it is never overwritten.
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: openclaw-python
+  namespace: agent-office
+  labels:
+    app.kubernetes.io/name: openclaw-python
+    app.kubernetes.io/part-of: newsdesk-gateways
+spec:
+  source:
+    type: Dockerfile
+    dockerfile: |
+      FROM quay-quay-quay-test.apps.salamander.aimlworkbench.com/deanpeterson/openclaw:v2026.7.1
+      USER root
+      RUN ln -s /usr/bin/python3 /usr/local/bin/python && python --version
+      USER node
+  strategy:
+    type: Docker
+    dockerStrategy:
+      pullSecret:
+        name: quay-pull-secret
+  output:
+    to:
+      kind: DockerImage
+      name: quay-quay-quay-test.apps.salamander.aimlworkbench.com/deanpeterson/openclaw:v2026.7.1-python
+    pushSecret:
+      name: quay-push-secret
+  runPolicy: Serial
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
