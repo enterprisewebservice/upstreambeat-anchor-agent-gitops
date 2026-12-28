@@ -29,10 +29,14 @@ spec:
     chatCompletions: true
   # What the gateway records about its agents (shifts, tool calls, refusals) goes to the
   # cluster's OpenTelemetry collector: from there to the trace store (console, Observe >
-  # Traces) and, as bare facts, to the checker that watches the agents. No prompts, no
-  # answers. Needs agent-office-operator >= v1.7.88.
+  # Traces) as bare facts, and to the checker that watches the agents. Since 27 Dec 2026
+  # also what was said (captureContent): the task, the answers, the tool calls. Those
+  # words go to the checker only, for the agents' owner; the collector takes them out of
+  # what the trace store gets (agent-office cluster/tracing).
+  # Needs agent-office-operator >= v1.7.88.
   telemetry:
     endpoint: http://otel-collector.observability.svc.cluster.local:4318
+    captureContent: true
   displayName: Anchor — upstreambeat.ai editor-in-chief
   description: "Dedicated gateway for agent upstreambeat-anchor"
   # The OpenClaw version the AgentWorkstation pins, plus the command
