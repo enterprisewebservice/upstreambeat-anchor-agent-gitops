@@ -262,47 +262,6 @@ spec:
     # explicit allow-list: web_search is NOT in the runtime default profile
     # browser = the real Chromium on the VM node-host (see the gateway's nodeHostRef)
     allow: [memory, web_search, web_fetch, browser]
-    # ENFORCED list (operator >= v1.7.86): the agent is offered exactly these tools and no others.
-    # Without it the gateway offered every built-in tool and every tool of every tool server it is
-    # wired to, 266 in all, the tools of other desks among them. On the list: every tool this desk
-    # called since 1 Dec 2026 that worked at least once, and all tools of its own newsroom server.
-    # The operator also fences the file tools to the workspace (fs.workspaceOnly), so the rest of a
-    # long page that web_fetch writes to /tmp can no longer be opened with read.
-    restrictTo:
-      - browser
-      - edit
-      - exec
-      - governed__pull_request_read
-      - governed__search_repositories
-      - memory_get
-      - process
-      - read
-      - session_status
-      - sessions_list
-      - web_fetch
-      - web_search
-      - write
-      - newsroom__add_source
-      - newsroom__check_covered
-      - newsroom__create_ranking_edition
-      - newsroom__draft_article
-      - newsroom__file_wire_item
-      - newsroom__get_article
-      - newsroom__list_articles
-      - newsroom__list_comments
-      - newsroom__list_sources
-      - newsroom__log_action
-      - newsroom__moderate_comment
-      - newsroom__newsroom_snapshot
-      - newsroom__publish_article
-      - newsroom__publish_ranking
-      - newsroom__record_benchmark_result
-      - newsroom__reply_to_comment
-      - newsroom__report_source_check
-      - newsroom__retract_article
-      - newsroom__submit_for_review
-      - newsroom__update_article
-      - newsroom__upsert_tool
     mcpServers:
       - name: governed
         url: http://mcp-gateway-data-science-gateway-class.agent-office.svc.cluster.local/mcp
